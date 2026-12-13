@@ -23,7 +23,8 @@
   function scrollTop() { window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); }
   function teamNames() {
     var t = CFG.benefitsTeam || [];
-    if (t.length <= 1) return t.join("");
+    if (!t.length) return "our benefits team";
+    if (t.length === 1) return t[0];
     return t.slice(0, -1).join(", ") + " or " + t[t.length - 1];
   }
 
@@ -111,11 +112,9 @@
     $all("#faq-list details").forEach(function (d, i) {
       d.addEventListener("toggle", function () { if (d.open) T.trackOnce("faq" + i, "faq_open", { item: String(i + 1) }); });
     });
-    var c = CFG.contact || {};
-    if (c.phoneHref) {
-      $("#landing-contact").insertAdjacentHTML("beforeend", '<a class="btn btn-ghost btn-lg" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "our office") + "</a>");
-    }
-    if (c.smsHref) $("#landing-contact").insertAdjacentHTML("beforeend", '<a class="btn btn-ghost btn-lg" href="' + esc(smsLink()) + '">Text us</a>');
+    $("#landing-contact").insertAdjacentHTML("beforeend", contactButtons().replace(/btn-primary/g, "btn-ghost"));
+    $("#landing-team").innerHTML = teamBadges() + "<p>" + esc(C.reviewOffer.body) + "</p>";
+    $("#billing-landing").innerHTML = billingHTML("div");
     buildActionBar();
 
     $("#six-list").innerHTML = C.sixQuestions.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("");
@@ -191,9 +190,9 @@
   // Phone-only bar on the results screen: call, or jump to the follow-up form.
   function buildActionBar() {
     var c = CFG.contact || {}, items = [];
-    if (c.phoneHref) items.push('<a class="btn btn-primary" href="tel:' + esc(c.phoneHref) + '">Call us</a>');
+    if (c.phoneHref) items.push('<a class="btn btn-primary" data-cta="call" href="tel:' + esc(c.phoneHref) + '">Call us</a>');
     if (fuEnabled()) items.push('<button type="button" class="btn btn-ghost" data-scroll="follow-up">Message us</button>');
-    else if (c.smsHref) items.push('<a class="btn btn-ghost" href="' + esc(smsLink()) + '">Text us</a>');
+    else if (c.smsHref) items.push('<a class="btn btn-ghost" data-cta="text" href="' + esc(smsLink()) + '">Text us</a>');
     else items.push('<button type="button" class="btn btn-ghost" data-scroll="follow-up">Get help</button>');
     $("#action-bar").innerHTML = items.join("");
   }
@@ -470,19 +469,62 @@
     };
   }
 
+  // Text message body. On results it names the path and topic labels the parent picked
+  // (fixed labels from content.js, never anything they typed) so the team has context in Weave.
+  function smsBodyText() {
+    var c = CFG.contact || {};
+    var base = c.smsBody || "";
+    if (!lastResults || !S.situation) return base;
+    var parts = ["Hi Parkview! I used the Dental Benefits Navigator."];
+    var j = C.smsJourney && C.smsJourney[S.situation];
+    if (j) parts.push(j + ".");
+    var labels = C.topics.filter(function (t) { return S.topics.indexOf(t.id) > -1 && t.id !== "other" && t.id !== "unsure"; })
+      .map(function (t) { return t.label.replace(/\?$/, ""); });
+    if (labels.length) parts.push("I'd like help with: " + labels.join("; ") + ".");
+    else parts.push("I'd love some help.");
+    return parts.join(" ");
+  }
   function smsLink() {
     var c = CFG.contact || {};
     if (!c.smsHref) return "";
-    return "sms:" + c.smsHref + (c.smsBody ? "?&body=" + encodeURIComponent(c.smsBody) : "");
+    var body = smsBodyText();
+    return "sms:" + c.smsHref + (body ? "?&body=" + encodeURIComponent(body) : "");
   }
 
   function contactButtons() {
     var c = CFG.contact || {};
     var out = [];
-    if (c.phoneHref) out.push('<a class="btn btn-primary btn-lg" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "our office") + "</a>");
-    if (c.smsHref) out.push('<a class="btn btn-ghost btn-lg" href="' + esc(smsLink()) + '">Text us</a>');
-    if (c.websiteUrl) out.push('<a class="btn ' + (c.phoneHref ? "btn-ghost" : "btn-primary") + ' btn-lg" href="' + esc(c.websiteUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.websiteLabel || "Visit our website") + "</a>");
+    var ext = '" target="_blank" rel="noopener noreferrer">';
+    if (c.phoneHref) out.push('<a class="btn btn-primary btn-lg" data-cta="call" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "our office") + "</a>");
+    if (c.smsHref) out.push('<a class="btn btn-ghost btn-lg" data-cta="text" href="' + esc(smsLink()) + '">Text us</a>');
+    if (c.appointmentUrl) out.push('<a class="btn btn-ghost btn-lg" data-cta="appointment" href="' + esc(c.appointmentUrl) + ext + esc(c.appointmentLabel || "Request an appointment") + "</a>");
+    if (c.messageUrl) out.push('<a class="btn btn-ghost btn-lg" data-cta="reach-out" href="' + esc(c.messageUrl) + ext + esc(c.messageLabel || "Have us reach out") + "</a>");
+    if (!c.appointmentUrl && !c.messageUrl && c.websiteUrl) out.push('<a class="btn ' + (c.phoneHref ? "btn-ghost" : "btn-primary") + ' btn-lg" data-cta="website" href="' + esc(c.websiteUrl) + ext + esc(c.websiteLabel || "Visit our website") + "</a>");
     return out.join("");
+  }
+
+  function teamBadges() {
+    if (!(CFG.benefitsTeam || []).length) return "";
+    return '<ul class="team-badges" aria-label="Our benefits team">' + (CFG.benefitsTeam || []).map(function (n) {
+      return '<li><span class="avatar" aria-hidden="true">' + esc(n.charAt(0)) + "</span>" + esc(n) + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function billingHTML(tag) {
+    var B = C.billing;
+    return '<' + tag + ' class="billing"' + (tag === "section" ? ' aria-labelledby="billing-' + tag + '"' : "") + '><h2 id="billing-' + tag + '">' + esc(B.title) + '</h2><ul class="billing-list">' +
+      B.points.map(function (p) { return '<li><span class="billing-ico" aria-hidden="true"></span><div><h3>' + esc(p.h) + "</h3><p>" + esc(p.p) + "</p></div></li>"; }).join("") +
+      '</ul><p class="fine">' + esc(B.fine) + "</p></" + tag + ">";
+  }
+
+  function nudgeHTML() {
+    var c = CFG.contact || {};
+    var text = (C.nudges[S.situation] || C.nudges.unsure);
+    var links = [];
+    if (c.smsHref) links.push('<a data-cta="text" href="' + esc(smsLink()) + '">Text us</a>');
+    if (c.phoneHref) links.push('<a data-cta="call" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "") + "</a>");
+    if (c.appointmentUrl) links.push('<a data-cta="appointment" href="' + esc(c.appointmentUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.appointmentLabel || "Request an appointment") + "</a>");
+    return '<div class="nudge no-print"><p>' + esc(text) + '</p><p class="nudge-links">' + links.join("") + "</p></div>";
   }
 
   var lastResults = null;
@@ -547,6 +589,8 @@
         "</div>" +
 
         '<section class="r-section guidance" aria-labelledby="r-guide"><h2 id="r-guide">What this means for you</h2><p>' + esc(R.guidance) + "</p></section>" +
+        nudgeHTML() +
+        '<div class="r-section">' + billingHTML("section") + "</div>" +
 
         topicsHTML +
 
@@ -570,6 +614,7 @@
           checklistHTML +
           '<div class="btn-row no-print"><button type="button" class="btn btn-primary" data-action="download">Download checklist</button><button type="button" class="btn btn-ghost" data-action="copy">Copy</button><button type="button" class="btn btn-ghost" data-action="print">Print or save as PDF</button></div>' +
         "</section>" +
+        nudgeHTML() +
 
         '<section class="r-section math" aria-labelledby="r-math"><details id="math-details"' + (R.showMath ? " open" : "") + '><summary><h2 id="r-math">Do the math <span class="opt">optional</span></h2><span class="sum-sub">Compare a year with insurance against paying directly, using your own numbers.</span></summary>' +
           '<div class="math-body">' +
@@ -591,6 +636,7 @@
       "</div>";
 
     $("#results-host").innerHTML = html;
+    buildActionBar();
     wireGlossary($("#results-host"), "results");
 
     // Math wiring
@@ -661,9 +707,10 @@
     var rt = (CFG.followUp && CFG.followUp.responseTime) || "";
     var head = '<section class="contact-card no-print" id="follow-up" aria-labelledby="r-contact" tabindex="-1">';
     if (!fuEnabled()) {
-      return head + '<h2 id="r-contact">You don\'t have to figure this out alone</h2>' +
-        "<p>Call or text our office and ask for " + esc(teamNames()) + ". Whether you're part of the Parkview family, have been with us before, or have always wanted to bring your kids to Parkview, we'd love to help you understand your options, choose a plan or get your kids scheduled. No obligation.</p>" +
-        '<div class="btn-row">' + contactButtons() + "</div></section>";
+      return head + '<h2 id="r-contact">' + esc(C.reviewOffer.title) + "</h2>" + teamBadges() +
+        "<p>" + esc(C.reviewOffer.body) + "</p>" +
+        '<div class="btn-row contact-btns">' + contactButtons() + "</div>" +
+        '<p class="fine">The appointment and reach-out forms open on our secure website. Please don\'t include insurance ID numbers.</p></section>';
     }
     if (fu.status === "sent" || fu.status === "demo-sent") {
       var demo = fu.status === "demo-sent";
@@ -843,9 +890,9 @@
   }
 
   document.addEventListener("click", function (e) {
-    var el = e.target.closest('a[href^="tel:"], a[href^="sms:"], a.btn[target="_blank"], [data-action="share"], #fu-submit');
+    var el = e.target.closest('[data-cta], a[href^="tel:"], a[href^="sms:"], a.btn[target="_blank"], [data-action="share"], #fu-submit');
     if (!el) return;
-    var cta = el.matches('a[href^="tel:"]') ? "call" : el.matches('a[href^="sms:"]') ? "text" : el.matches('[data-action="share"]') ? "share" : el.id === "fu-submit" ? "follow-up" : "website";
+    var cta = el.getAttribute("data-cta") || (el.matches('a[href^="tel:"]') ? "call" : el.matches('a[href^="sms:"]') ? "text" : el.matches('[data-action="share"]') ? "share" : el.id === "fu-submit" ? "follow-up" : "website");
     var where = el.closest("#action-bar") ? "phone-bar" : el.closest("#view-results") ? "results" : "landing";
     T.track("cta_click", { cta: cta, where: where });
   }, true);

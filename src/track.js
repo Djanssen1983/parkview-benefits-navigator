@@ -20,7 +20,7 @@
     step_complete: { step: STEP, skipped: ["yes", "no"] },
     navigator_complete: { journey: ["explore", "current", "parkview", "direct", "unsure"] },
     resource_download: { resource: ["checklist-txt", "checklist-print", "checklist-copy"] },
-    cta_click: { cta: ["call", "text", "website", "share", "follow-up"], where: ["results", "landing", "phone-bar"] },
+    cta_click: { cta: ["call", "text", "appointment", "reach-out", "website", "share", "follow-up"], where: ["results", "landing", "phone-bar"] },
     video_play: {},
     faq_open: { item: ["1", "2", "3", "4", "5", "6", "7", "8"] },
     term_open: { term: ["premium", "deductible", "coverage", "allowable", "oon", "annual-max", "reimbursement", "limits"], where: ["landing", "results"] },

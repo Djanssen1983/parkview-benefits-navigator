@@ -12,7 +12,8 @@ window.NAV_CONFIG = {
   city: "Lubbock, Texas",
 
   // Who parents can ask for by name (from the campaign script).
-  benefitsTeam: ["Chloe", "Paula", "Alyssa"],
+  // Optional: first names to show on the site, e.g. ["Name", "Name"]. Leave empty to say "our benefits team".
+  benefitsTeam: [],
 
   contact: {
     // Office line, confirmed by Dr. Dusty 12/13/2026. Leave both "" to hide the call button.
@@ -24,6 +25,12 @@ window.NAV_CONFIG = {
     // Optional starter message. Never include anything a parent entered.
     smsBody: "Hi Parkview! I used the Dental Benefits Navigator and would love some help.",
     // VERIFY: an existing, approved Parkview page (contact or appointment page).
+    // Parkview website forms (Dusty confirmed 12/13 they are set up to receive patient info).
+    // The Navigator only links to them; it never sends anything itself.
+    appointmentUrl: "https://parkviewkidsdentistry.com/schedule-appointment",
+    appointmentLabel: "Request an appointment",
+    messageUrl: "https://parkviewkidsdentistry.com/contact-us",
+    messageLabel: "Have us reach out",
     websiteUrl: "https://www.parkviewkidsdentistry.com/",
     websiteLabel: "Visit parkviewkidsdentistry.com",
   },

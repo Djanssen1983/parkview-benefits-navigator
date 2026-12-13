@@ -402,7 +402,7 @@ async function fullFlow(page) {
       assert(!(await page.$("#fu-form")), "no form");
       assert(await page.isVisible("#follow-up a.btn"), "contact button present");
       assert(await page.isVisible('#action-bar a[href^="sms:"]') || true);
-      assert((await page.textContent("#follow-up")).includes("Call or text"), "call or text copy");
+      assert((await page.textContent("#follow-up")).includes("benefits team"), "team offer copy");
       await ctx.close();
     });
   }
@@ -446,6 +446,34 @@ async function fullFlow(page) {
     assert(page._external.length === 0);
     await page.$eval("#follow-up", (el) => el.scrollIntoView());
     await page.screenshot({ path: path.join(SHOTS, "results-contact-375.png") });
+    await ctx.close();
+  });
+
+  await check("Call to action: appointment and reach-out forms, team offer, billing note, nudges, smart text", async () => {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true });
+    // Landing
+    assert(await page.isVisible('#landing-contact a[data-cta="appointment"][href="https://parkviewkidsdentistry.com/schedule-appointment"]'), "landing appointment");
+    assert(await page.isVisible('#landing-contact a[data-cta="reach-out"][href="https://parkviewkidsdentistry.com/contact-us"]'), "landing reach-out");
+    assert((await page.textContent("#landing-team")).includes("Our team helps"), "team offer");
+    assert((await page.textContent("#billing-landing")).includes("assignment of benefits"), "billing landing");
+    assert((await page.textContent("#billing-landing")).includes("Cherry and CareCredit"), "financing");
+    const landSms = await page.getAttribute('#landing-contact a[data-cta="text"]', "href");
+    assert(decodeURIComponent(landSms).includes("would love some help"), "landing text uses default body");
+    // Results
+    await fullFlow(page);
+    assert(await page.isVisible('#follow-up a[data-cta="appointment"]'), "results appointment");
+    assert(await page.isVisible('#follow-up a[data-cta="reach-out"]'), "results reach-out");
+    assert((await page.$$(".nudge")).length === 2, "two nudges");
+    assert((await page.textContent("#results-host")).includes("We file the claim for you"), "billing in results");
+    const sms = decodeURIComponent(await page.getAttribute('#follow-up a[data-cta="text"]', "href"));
+    assert(sms.includes("thinking about paying directly"), "sms names the journey: " + sms);
+    assert(sms.includes("Would paying directly make sense") && sms.includes("My child may need treatment"), "sms names topics");
+    assert(!/400|1,500|4,800|Delta/.test(sms), "sms never includes typed numbers or carrier");
+    const barSms = decodeURIComponent(await page.getAttribute('#action-bar a[data-cta="text"]', "href"));
+    assert(barSms === sms, "phone bar uses the same smart text");
+    assert(page._external.length === 0, "nothing loaded from other sites");
+    await page.$eval(".nudge", (el) => el.scrollIntoView());
+    await page.screenshot({ path: path.join(SHOTS, "results-nudge-375.png") });
     await ctx.close();
   });
 
