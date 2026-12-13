@@ -19,6 +19,8 @@ PASS  Approved live site with no video link: no video, no placeholder, no watch 
 PASS  Follow-up 'off' mode shows call/website only, no form
 PASS  Follow-up demo mode: clearly labelled, sends nothing
 PASS  Launch default: no form, Call and Text buttons on results and phone bar
+PASS  Tracking (debug provider): funnel events recorded, nothing a parent typed is included
+PASS  Journeys tailor the questions and results; terms and download work
 PASS  Reduced motion respected
 
-22 passed, 0 failed
+24 passed, 0 failed

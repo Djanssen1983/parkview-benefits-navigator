@@ -92,7 +92,7 @@
    */
   function buildResults(a, C) {
     a = a || {};
-    var situation = C.resultTitles[a.situation] ? a.situation : "exploring";
+    var situation = C.resultTitles[a.situation] ? a.situation : "unsure";
     var oonKey = a.oon === "yes" || a.oon === "no" ? a.oon : "unsure";
     var topics = (a.topics || []).filter(function (t) { return C.topicAnswers[t]; });
 
@@ -131,19 +131,58 @@
     if (topics.indexOf("routine-cost") !== -1) {
       extra.push("How many checkups, cleanings and X-rays per year does the plan cover for children, and at what ages?");
     }
-    if (situation === "choosing") {
+    if (situation === "current") {
+      extra.push("How much of this year's annual maximum has been used for each person, and does any unused amount carry over?");
+    }
+    if (situation === "parkview") {
+      extra.push("If my child sees an out-of-network pediatric dentist, how do I file a claim, and will the plan pay me or the office?");
+    }
+    if (situation === "explore") {
       extra.push("If I compare two plans, what is the total yearly premium for each, and how do their out-of-network benefits differ?");
     }
 
-    // Next steps, ordered by usefulness for this family.
+    // Next steps: specific, ordered actions for this journey.
+    var oonStep = oonKey === "yes"
+      ? "Ask your insurer for the out-of-network percentages and allowable amounts for children's checkups, cleanings and fillings."
+      : oonKey === "no"
+      ? "Confirm with your insurer that your plan has no out-of-network benefits. If so, note it as something to change at your next enrollment."
+      : "Call the member services number on your insurance card (or ask HR) and ask: \"Does my plan include out-of-network dental benefits?\"";
+    var premiumStep = "Find your monthly dental premium on a pay stub or in your benefits portal. If it comes out of each paycheck, multiply by paychecks per year and divide by 12.";
+    var talkStep = "Call or text our team. We'll help you understand how your benefits may apply at Parkview, with no obligation.";
     var steps = [];
-    if (oonKey === "unsure") steps.push("Call the member services number on your insurance card (or ask your benefits administrator) and ask whether your plan has out-of-network dental benefits.");
-    if (oonKey === "no") steps.push("Confirm with your insurer, then decide whether a different plan or paying directly fits your family better.");
-    if (oonKey === "yes") steps.push("Ask your insurer for the out-of-network percentages and allowable amounts for children's checkups and common treatment.");
-    if (!cost.known) steps.push("Find your monthly dental premium on a pay stub or in your benefits portal. If it's taken out each paycheck, multiply by the number of paychecks per year and divide by 12.");
-    if (situation === "choosing") steps.push("Use the checklist to compare each plan option before your enrollment deadline.");
-    if (situation === "direct" || topics.indexOf("direct-pay") !== -1) steps.push("Open \"Do the math\" below and compare a full year with insurance against paying directly.");
-    steps.push("Talk with our team. We'll help you understand how your benefits may apply at Parkview, with no obligation.");
+    if (situation === "explore") {
+      steps.push("Get the Summary of Benefits for each plan option from HR or your benefits portal.");
+      steps.push("For each plan, note the yearly premium, out-of-network benefits, coverage percentages, deductible and annual maximum.");
+      steps.push("Ask the six questions in your checklist, starting with \"Does this plan include out-of-network dental benefits?\"");
+      if (!cost.known) steps.push(premiumStep);
+      steps.push("Want a second set of eyes before your enrollment deadline? Call or text our team and we'll walk through your options with you.");
+    } else if (situation === "current") {
+      steps.push("Find your Summary of Benefits in your benefits portal, insurer app or from HR.");
+      steps.push(oonStep);
+      steps.push("Check how much of each person's annual maximum is left this year. Unused benefits often don't carry over.");
+      steps.push("Ask about waiting periods and frequency limits before scheduling bigger treatment.");
+      if (!cost.known) steps.push(premiumStep);
+      steps.push(talkStep);
+    } else if (situation === "parkview") {
+      steps.push(oonStep);
+      steps.push("Ask how out-of-network claims are paid: to you after the visit, or to the office.");
+      steps.push("Call or text our team with the name of your plan. We'll help you understand how your benefits may apply before your visit.");
+      steps.push("Schedule your child's visit. You don't need every answer first.");
+    } else if (situation === "direct") {
+      if (!cost.known) steps.push(premiumStep);
+      steps.push("Open \"Do the math\" below and compare a full year with insurance against paying directly.");
+      steps.push("Ask our team about Parkview's fees for the routine care your family usually needs.");
+      steps.push("Leave room for the unexpected. Insurance can matter most when bigger treatment comes up.");
+    } else {
+      steps.push("Read \"Words worth knowing\" below. Each term has a quick example.");
+      steps.push("Find your Summary of Benefits in your benefits portal, insurer app or from HR.");
+      steps.push(oonStep);
+      steps.push(talkStep);
+    }
+    if (situation !== "direct" && topics.indexOf("direct-pay") !== -1) steps.push("Open \"Do the math\" below and compare a full year with insurance against paying directly.");
+
+    var termIds = (C.journeyTerms && C.journeyTerms[situation]) || [];
+    var terms = termIds.map(function (id) { return C.glossary.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean);
 
     return {
       situation: situation,
@@ -158,16 +197,26 @@
       }),
       checklist: { core: C.sixQuestions.slice(), extra: extra },
       steps: steps,
+      terms: terms,
       showMath: situation === "direct" || topics.indexOf("direct-pay") !== -1,
     };
   }
 
-  function checklistText(results, practiceName) {
+  function checklistText(results, practiceName, C) {
     var lines = ["Questions to ask about my dental plan", ""];
     results.checklist.core.forEach(function (q, i) { lines.push((i + 1) + ". " + q); });
     if (results.checklist.extra.length) {
       lines.push("", "Also ask:");
       results.checklist.extra.forEach(function (q) { lines.push("- " + q); });
+    }
+    if (results.terms && results.terms.length) {
+      lines.push("", "Words worth knowing:");
+      results.terms.forEach(function (t) { lines.push("- " + t.term + ": " + t.simple + " Example: " + t.example); });
+      if (C && C.glossaryNote) lines.push("  (" + C.glossaryNote + ")");
+    }
+    if (results.steps && results.steps.length) {
+      lines.push("", "My next steps:");
+      results.steps.forEach(function (st, i) { lines.push((i + 1) + ". " + st); });
     }
     lines.push("", "From the " + practiceName + " Dental Benefits Navigator. General education only; your plan documents and insurer determine benefits.");
     return lines.join("\n");

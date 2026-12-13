@@ -6,6 +6,8 @@
 (function () {
   "use strict";
   var CFG = window.NAV_CONFIG || {};
+  var T = window.NAV_TRACK || { track: function () {}, trackOnce: function () {}, init: function () {}, reset: function () {} };
+  var analyticsOn = !!(CFG.analytics && CFG.analytics.provider && CFG.analytics.provider !== "none");
   var C = window.NAV_CONTENT;
   var L = window.NAV_LOGIC;
 
@@ -81,7 +83,7 @@
 
   // ---------- static bindings ----------
   function bindStatic() {
-    var map = { practiceName: CFG.practiceName, city: CFG.city, privacy: C.privacy, disclaimer: C.disclaimer };
+    var map = { practiceName: CFG.practiceName, city: CFG.city, privacy: analyticsOn ? C.privacyWithAnalytics : C.privacy, disclaimer: C.disclaimer, glossaryNote: C.glossaryNote };
     $all("[data-bind]").forEach(function (el) {
       var v = map[el.getAttribute("data-bind")];
       if (v) el.textContent = v;
@@ -101,9 +103,14 @@
       });
     });
 
+    $("#glossary-landing").innerHTML = glossaryHTML(C.glossary, "landing", -1);
+    wireGlossary($("#glossary-landing"), "landing");
     $("#faq-list").innerHTML = C.faqs.map(function (f) {
       return "<details><summary>" + esc(f.q) + "</summary><p>" + esc(f.a) + "</p></details>";
     }).join("");
+    $all("#faq-list details").forEach(function (d, i) {
+      d.addEventListener("toggle", function () { if (d.open) T.trackOnce("faq" + i, "faq_open", { item: String(i + 1) }); });
+    });
     var c = CFG.contact || {};
     if (c.phoneHref) {
       $("#landing-contact").insertAdjacentHTML("beforeend", '<a class="btn btn-ghost btn-lg" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "our office") + "</a>");
@@ -152,6 +159,7 @@
 
   function playVideo() {
     if (!videoSrc) return;
+    T.trackOnce("video", "video_play", {});
     var frame = $("#video-frame");
     if (frame.querySelector("iframe")) return;
     var f = document.createElement("iframe");
@@ -163,6 +171,21 @@
     frame.innerHTML = "";
     frame.appendChild(f);
     f.focus();
+  }
+
+  // ---------- plain-language terms ----------
+  function glossaryHTML(list, where, openIndex) {
+    return list.map(function (g, i) {
+      return '<details class="term" data-term="' + esc(g.id) + '"' + (i === openIndex ? " open" : "") + '><summary><span class="term-name">' + esc(g.term) + "</span></summary>" +
+        '<div class="term-body"><p>' + esc(g.simple) + '</p><p class="term-example"><span class="term-ex-label">Example</span>' + esc(g.example) + "</p></div></details>";
+    }).join("");
+  }
+  function wireGlossary(root, where) {
+    $all("details.term", root).forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (d.open) T.trackOnce("term-" + where + "-" + d.dataset.term, "term_open", { term: d.dataset.term, where: where });
+      });
+    });
   }
 
   // Phone-only bar on the results screen: call, or jump to the follow-up form.
@@ -196,13 +219,18 @@
     else show("landing", { fromHistory: true });
   });
 
-  function startQuiz() {
+  var runId = 0;
+  function startQuiz(from) {
+    runId++;
+    T.track("navigator_start", { from: from || "hero" });
     step = 0;
     renderStep();
     show("quiz");
   }
 
   function restart() {
+    runId++;
+    T.track("navigator_start", { from: "results-restart" });
     S = freshState();
     S.fu = freshFU();
     step = 0;
@@ -214,7 +242,7 @@
   // ---------- questionnaire ----------
   var STEPS = [
     { id: "situation", title: "What brings you here today?", sub: "We'll tailor your results to where you are." },
-    { id: "plan", title: "What do you know about your plan?", sub: "Share what you know. \"Not sure\" is a perfectly good answer." },
+    { id: "plan", title: "What do you know about your plan?", sub: "Share what you know. \"I'm not sure\" is a perfectly good answer." },
     { id: "cost", title: "What does dental coverage cost your family?", sub: "Optional. Leave anything blank you don't know. We'll show you how to find it." },
     { id: "topics", title: "What can we help you understand?", sub: "Pick as many as you like." },
   ];
@@ -239,8 +267,31 @@
       '<p class="error" id="' + id + '-err" aria-live="polite"></p></div>';
   }
 
+  // Step wording adapts to the journey chosen in step 1.
+  var STEP_COPY = {
+    explore: {
+      plan: ["What do you know about the plan you're considering?", "If you're comparing several, start with the one you're leaning toward. \"I'm not sure\" is a perfectly good answer."],
+      cost: ["What would the plan cost your family?", "Optional. Your enrollment materials usually list the premium per paycheck."],
+    },
+    current: {
+      plan: ["What do you know about your current plan?", "Your insurance card or benefits portal can help. \"I'm not sure\" is a perfectly good answer."],
+      cost: ["What does your plan cost your family today?", "Optional. Leave anything blank you don't know. We'll show you how to find it."],
+    },
+    parkview: {
+      plan: ["Tell us about your plan", "This helps us show how it may work at Parkview. \"I'm not sure\" is a perfectly good answer."],
+    },
+    direct: {
+      plan: ["Do you have dental insurance now?", "If not, just tap Skip. If you do, share what you know."],
+      cost: ["What does dental coverage cost your family?", "Optional, but it's the first number in the comparison."],
+    },
+  };
+  function stepCopy(s) {
+    var j = STEP_COPY[S.situation] && STEP_COPY[S.situation][s.id];
+    return j ? { title: j[0], sub: j[1] } : { title: s.title, sub: s.sub };
+  }
+
   function stepHTML(i) {
-    var s = STEPS[i];
+    var s = Object.assign({}, STEPS[i], stepCopy(STEPS[i]));
     var h = '<div class="step" data-step="' + s.id + '">' +
       '<h1 class="step-title" id="quiz-heading" tabindex="-1">' + esc(s.title) + "</h1>" +
       '<p class="step-sub">' + esc(s.sub) + "</p>";
@@ -346,6 +397,7 @@
   }
 
   function renderStep() {
+    T.trackOnce("view-" + runId + "-" + step, "step_view", { step: String(step + 1) });
     $("#step-host").innerHTML = stepHTML(step);
     var pct = Math.round(((step + 1) / (STEPS.length + 1)) * 100);
     $("#progress-bar").style.width = pct + "%";
@@ -388,6 +440,7 @@
         return;
       }
     }
+    T.trackOnce("done-" + runId + "-" + step, "step_complete", { step: String(step + 1), skipped: stepAnswered() ? "no" : "yes" });
     if (step < STEPS.length - 1) {
       step++;
       renderStep();
@@ -397,6 +450,7 @@
     } else {
       renderResults();
       show("results");
+      T.trackOnce("complete-" + runId, "navigator_complete", { journey: lastResults.situation });
     }
   }
 
@@ -483,7 +537,7 @@
         '<h1 id="results-title" tabindex="-1">' + esc(R.title) + "</h1>" +
         '<p class="results-lead">' + esc(R.lead) + "</p>" +
         (summary.length ? '<ul class="summary-chips" aria-label="Your answers">' + summary.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" : "") +
-        '<div class="results-actions no-print"><button type="button" class="btn btn-light" data-scroll="checklist">Jump to my checklist</button><button type="button" class="btn btn-ghost-light" data-action="edit">Edit answers</button></div>' +
+        '<nav class="results-nav no-print" aria-label="Jump to a section"><button type="button" class="chip" data-scroll="checklist">My checklist</button><button type="button" class="chip" data-scroll="r-words-sec">Key terms</button><button type="button" class="chip" data-scroll="r-next-sec">Next steps</button><button type="button" class="chip" data-scroll="follow-up">Talk to us</button><button type="button" class="chip chip-ghost" data-action="edit">Edit answers</button></nav>' +
       "</div></div>" +
 
       '<div class="wrap results-body">' +
@@ -496,6 +550,14 @@
 
         topicsHTML +
 
+        '<section class="r-section words" id="r-words-sec" aria-labelledby="r-words"><h2 id="r-words">Words worth knowing for you</h2>' +
+          '<p>The terms that matter most for where you are, each with a quick example.</p>' +
+          '<div class="glossary" id="glossary-results">' + glossaryHTML(R.terms, "results", 0) + "</div>" +
+          (R.terms.length < C.glossary.length ? '<details class="more-terms"><summary>See all ' + C.glossary.length + ' terms</summary><div class="glossary" id="glossary-all">' +
+            glossaryHTML(C.glossary.filter(function (g) { return R.terms.indexOf(g) === -1; }), "results", -1) + "</div></details>" : "") +
+          '<p class="fine">' + esc(C.glossaryNote) + "</p>" +
+        "</section>" +
+
         '<section class="r-section insight" aria-labelledby="r-100"><h2 id="r-100">"Covered at 100%." 100% of what?</h2>' +
           '<div class="equation" role="img" aria-label="What the plan pays equals its coverage percentage times the plan\'s allowable amount, which may be less than the dentist\'s fee.">' +
             '<span class="eq-box">Plan pays</span><span class="eq-op">=</span><span class="eq-box">Coverage %</span><span class="eq-op">&times;</span><span class="eq-box hl">Plan\'s allowable amount</span></div>' +
@@ -506,7 +568,7 @@
         '<section class="r-section checklist-card" id="checklist" aria-labelledby="r-check" tabindex="-1"><div class="cl-head"><h2 id="r-check">Your checklist for your insurer</h2>' +
           '<p>Take this to your insurer, benefits administrator or HR. Tick them off as you go.</p></div>' +
           checklistHTML +
-          '<div class="btn-row no-print"><button type="button" class="btn btn-primary" data-action="copy">Copy checklist</button><button type="button" class="btn btn-ghost" data-action="print">Print or save as PDF</button></div>' +
+          '<div class="btn-row no-print"><button type="button" class="btn btn-primary" data-action="download">Download checklist</button><button type="button" class="btn btn-ghost" data-action="copy">Copy</button><button type="button" class="btn btn-ghost" data-action="print">Print or save as PDF</button></div>' +
         "</section>" +
 
         '<section class="r-section math" aria-labelledby="r-math"><details id="math-details"' + (R.showMath ? " open" : "") + '><summary><h2 id="r-math">Do the math <span class="opt">optional</span></h2><span class="sum-sub">Compare a year with insurance against paying directly, using your own numbers.</span></summary>' +
@@ -518,7 +580,7 @@
             '<ul class="fine-list"><li>This only compares the numbers you enter. It doesn\'t estimate fees or reimbursement.</li><li>Leave room for unexpected care, and count any employer contribution or pre-tax savings.</li><li>It is never a recommendation to buy, keep or cancel coverage.</li></ul>' +
           "</div></details></section>" +
 
-        '<section class="r-section" aria-labelledby="r-next"><h2 id="r-next">Your next steps</h2><ol class="steps">' +
+        '<section class="r-section" id="r-next-sec" aria-labelledby="r-next"><h2 id="r-next">Your next steps</h2><ol class="steps">' +
           R.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></section>" +
 
         followUpHTML() +
@@ -529,6 +591,7 @@
       "</div>";
 
     $("#results-host").innerHTML = html;
+    wireGlossary($("#results-host"), "results");
 
     // Math wiring
     var mathInputs = ["m-prem", "m-oop", "m-direct"];
@@ -553,6 +616,7 @@
       var verdict = cmp.verdict === "direct-less" ? "In this scenario, paying directly costs <strong>" + abs + " less</strong> for the year."
         : cmp.verdict === "insurance-less" ? "In this scenario, insurance costs <strong>" + abs + " less</strong> for the year."
         : "In this scenario, both options cost <strong>about the same</strong>.";
+      T.trackOnce("math-" + runId, "math_used", {});
       out.className = "math-out has";
       out.innerHTML = '<div class="math-cols"><div><span>With insurance</span><strong>' + L.formatUSD(cmp.withInsurance) + '</strong><small>premium + out of pocket</small></div>' +
         '<div><span>Paying directly</span><strong>' + L.formatUSD(cmp.directPay) + "</strong><small>same care</small></div></div><p class=\"verdict\">" + verdict +
@@ -748,11 +812,12 @@
     var t = e.target.closest("[data-action]");
     if (!t) return;
     var act = t.getAttribute("data-action");
-    if (act === "start") startQuiz();
+    if (act === "start") startQuiz(t.getAttribute("data-from") || "hero");
     if (act === "restart") restart();
-    if (act === "edit") { step = 0; renderStep(); show("quiz"); }
-    if (act === "copy" && lastResults) copyText(L.checklistText(lastResults, CFG.practiceName), "Checklist copied. Paste it into your notes, a text or an email.");
-    if (act === "print") window.print();
+    if (act === "edit") { T.track("navigator_start", { from: "edit" }); step = 0; renderStep(); show("quiz"); }
+    if (act === "copy" && lastResults) { T.track("resource_download", { resource: "checklist-copy" }); copyText(L.checklistText(lastResults, CFG.practiceName, C), "Checklist copied. Paste it into your notes, a text or an email."); }
+    if (act === "download" && lastResults) { T.track("resource_download", { resource: "checklist-txt" }); downloadChecklist(); }
+    if (act === "print") { T.track("resource_download", { resource: "checklist-print" }); window.print(); }
     if (act === "share") shareApp();
     if (act === "play") {
       e.preventDefault();
@@ -762,7 +827,31 @@
     }
   });
 
+  function downloadChecklist() {
+    var text = L.checklistText(lastResults, CFG.practiceName, C);
+    try {
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dental-benefits-checklist.txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      toast("Checklist downloaded.");
+    } catch (e) {
+      copyText(text, "Download isn't available here, so we copied the checklist instead.");
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest('a[href^="tel:"], a[href^="sms:"], a.btn[target="_blank"], [data-action="share"], #fu-submit');
+    if (!el) return;
+    var cta = el.matches('a[href^="tel:"]') ? "call" : el.matches('a[href^="sms:"]') ? "text" : el.matches('[data-action="share"]') ? "share" : el.id === "fu-submit" ? "follow-up" : "website";
+    var where = el.closest("#action-bar") ? "phone-bar" : el.closest("#view-results") ? "results" : "landing";
+    T.track("cta_click", { cta: cta, where: where });
+  }, true);
+
   document.addEventListener("DOMContentLoaded", function () {
+    T.init(CFG.analytics);
     bindStatic();
     $("#quiz-form").addEventListener("submit", onNext);
     $("#btn-back").addEventListener("click", onBack);

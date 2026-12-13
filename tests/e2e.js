@@ -36,7 +36,7 @@ async function newPage(browser, opts, cfgPatch) {
   const origin = new URL(BASE).origin;
   page._external = [];
   page._errors = [];
-  page.on("request", (r) => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith("data:")) page._external.push(u); });
+  page.on("request", (r) => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith(origin)) page._external.push(u); });
   page.on("pageerror", (e) => page._errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") page._errors.push(m.text()); });
   await page.goto(BASE);
@@ -87,10 +87,11 @@ async function fullFlow(page) {
     assert(!(await page.isVisible("#watch-cta")), "watch CTA must be hidden without a video URL");
     assert(await page.$eval("#hero-video", (el) => el.hidden || el.classList.contains("is-placeholder")), "without a URL the video is hidden or a labelled preview placeholder");
     assert(await page.isVisible("text=Your answers stay on this device"));
+    assert((await page.$$("#glossary-landing details")).length === 8, "glossary on landing");
     assert((await page.$$("#six-list li")).length === 6);
     assert((await page.$$("#faq-list details")).length === 6, "FAQ rendered");
     await page.click("#faq-list summary >> nth=0");
-    assert((await page.textContent("#faq-list")).includes("out of network with private dental insurance"), "FAQ opens");
+    assert((await page.textContent("#faq-list")).includes("out of network with private insurers"), "FAQ opens");
     assert(await page.isVisible('#landing-contact a[href^="tel:"]'), "call button in closing CTA");
     await page.click(".myth >> nth=0");
     assert(await page.isVisible("#myth-0"), "myth reveals truth");
@@ -112,9 +113,9 @@ async function fullFlow(page) {
     await next(page);
     await page.check("#topic-direct-pay"); await page.check("#topic-treatment"); await next(page);
     const body = await page.textContent("#results-host");
-    assert(body.includes("Doing the math on direct pay"), "situation title");
+    assert(body.includes("Doing the math on paying directly"), "situation title");
     assert(body.includes("$4,800"), "annual premium in results");
-    assert(body.includes("may help pay for care at an out-of-network dentist"), "OON yes copy");
+    assert(body.includes("may help pay for care at the dentist you choose"), "OON yes copy");
     assert(body.includes("through Delta Dental"), "carrier-specific checklist question");
     assert(body.includes("doesn't give clinical advice"), "treatment answer");
     assert(await page.$eval("#math-details", (d) => d.open), "math auto-opens for direct pay");
@@ -159,7 +160,7 @@ async function fullFlow(page) {
     assert((await page.textContent("#btn-next")).includes("Skip"), "skip label when unanswered");
     await next(page); await next(page); await next(page); await next(page);
     const t = await page.textContent("#results-host");
-    assert(t.includes("Your dental benefits snapshot"));
+    assert(t.includes("Your dental benefits, made simple"));
     assert(t.includes("Not entered") && !t.includes("$0"), "missing premium not shown as $0");
     assert(t.includes("Ask your insurer or benefits administrator"), "unsure OON guidance");
     assert((await page.$$(".checklist li")).length >= 6);
@@ -169,14 +170,14 @@ async function fullFlow(page) {
   await check("OON 'no' branch and HMO contextual question", async () => {
     const { page, ctx } = await newPage(browser);
     await page.click('button[data-action="start"] >> nth=0');
-    await page.check("#situation-choosing"); await next(page);
+    await page.check("#situation-explore"); await next(page);
     await page.check("#planType-hmo"); await page.check("#oon-no"); await next(page);
     await next(page); await next(page);
     const t = await page.textContent("#results-host");
-    assert(t.includes("may not reimburse care at an out-of-network dentist"));
-    assert(t.includes("you can still choose any dentist and pay directly"));
+    assert(t.includes("may not pay for out-of-network care"));
+    assert(t.includes("you still have options"));
     assert(t.includes("HMO/DHMO"));
-    assert(t.includes("Your 2027 benefits game plan"));
+    assert(t.includes("Your plan-shopping game plan"));
     assert(!(await page.$eval("#math-details", (d) => d.open)), "math collapsed by default here");
     await ctx.close();
   });
@@ -249,9 +250,9 @@ async function fullFlow(page) {
     assert(await page.evaluate(() => document.activeElement.id === "quiz-heading"), "focus moves to step heading");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Space");
-    assert(await page.isChecked("#situation-choosing"), "space selects first radio");
+    assert(await page.isChecked("#situation-explore"), "space selects first radio");
     await page.keyboard.press("ArrowDown");
-    assert(await page.isChecked("#situation-have"), "arrow moves selection");
+    assert(await page.isChecked("#situation-current"), "arrow moves selection");
     await page.keyboard.press("Enter");
     assert((await page.textContent("#step-count")).includes("Step 2"), "enter submits");
     for (let i = 0; i < 3; i++) {
@@ -302,7 +303,7 @@ async function fullFlow(page) {
     await page.click(".myth >> nth=1");
     await page.click('button[data-action="start"] >> nth=0');
     await axe(page, "step1");
-    await page.check("#situation-have"); await next(page);
+    await page.check("#situation-current"); await next(page);
     await axe(page, "step2");
     await page.check("#oon-yes"); await next(page);
     await page.fill("#monthly", "abc"); await next(page);
@@ -445,6 +446,55 @@ async function fullFlow(page) {
     assert(page._external.length === 0);
     await page.$eval("#follow-up", (el) => el.scrollIntoView());
     await page.screenshot({ path: path.join(SHOTS, "results-contact-375.png") });
+    await ctx.close();
+  });
+
+
+  if (!STANDALONE) await check("Tracking (debug provider): funnel events recorded, nothing a parent typed is included", async () => {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true }, (c) => { c.analytics.provider = "debug"; });
+    assert((await page.textContent(".privacy-line")).includes("count anonymous visits"), "privacy text reflects tracking");
+    await page.click("#glossary-landing summary >> nth=1");
+    await page.click("#faq-list summary >> nth=0");
+    await fullFlow(page);
+    await page.fill("#m-oop", "300"); await page.fill("#m-direct", "2000");
+    await page.click('[data-action="download"]');
+    await page.click('#action-bar a[href^="tel:"]').catch(() => {});
+    const sent = await page.evaluate(() => JSON.stringify(window.NAV_TRACK.sent));
+    const names = JSON.parse(sent).map((e) => e.name);
+    for (const n of ["term_open", "faq_open", "navigator_start", "step_view", "step_complete", "navigator_complete", "math_used", "resource_download", "cta_click"]) assert(names.includes(n), "missing " + n + " in " + names.join(","));
+    assert(names.filter((n) => n === "step_view").length === 4, "one view per step");
+    assert(/"journey":"direct"/.test(sent), "journey recorded");
+    assert(!/Delta|400|1,500|1500|4,800|ppo|treatment|direct-pay/i.test(sent.replace(/"journey":"direct"/, "")), "no answers in events: " + sent);
+    assert(page._external.length === 0, "debug provider makes no network calls");
+    await ctx.close();
+  });
+
+  await check("Journeys tailor the questions and results; terms and download work", async () => {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 375, height: 760 }, isMobile: true, hasTouch: true, acceptDownloads: true });
+    await page.click('button[data-action="start"] >> nth=0');
+    await page.check("#situation-parkview"); await next(page);
+    assert((await page.textContent("#quiz-heading")).includes("Tell us about your plan"), "plan step tailored");
+    assert(await page.isVisible("#oon-unsure"), "I'm not sure option");
+    assert((await page.textContent('label[for="oon-unsure"]')).includes("I'm not sure"));
+    await next(page); await next(page);
+    assert(await page.isVisible("#topic-unsure"), "not sure what to ask option");
+    await page.check("#topic-unsure"); await next(page);
+    const t = await page.textContent("#results-host");
+    assert(t.includes("Using your benefits at Parkview"));
+    assert(t.includes("Words worth knowing for you"));
+    assert(t.includes("claims are paid"), "parkview next step");
+    assert((await page.$$("#glossary-results details")).length === 4);
+    assert(await page.$eval("#glossary-results details", (d) => d.open), "first term open");
+    assert((await page.textContent("#glossary-results")).includes("Example"));
+    await page.click(".more-terms summary");
+    assert((await page.$$("#glossary-all details")).length === 4, "remaining terms");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-action="download"]')]);
+    const file = fs.readFileSync(await dl.path(), "utf8");
+    assert(dl.suggestedFilename() === "dental-benefits-checklist.txt");
+    assert(file.includes("1. Does my specific plan") && file.includes("Words worth knowing:") && file.includes("My next steps:"), file.slice(0, 120));
+    await page.click('.results-nav [data-scroll="r-words-sec"]');
+    await noOverflow(page, "journey results 375");
+    await page.screenshot({ path: path.join(SHOTS, "results-terms-375.png") });
     await ctx.close();
   });
 

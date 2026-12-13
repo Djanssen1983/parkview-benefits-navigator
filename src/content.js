@@ -7,12 +7,13 @@
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.NAV_CONTENT = factory();
 })(typeof self !== "undefined" ? self : this, function () {
+  // The three main journeys, plus direct pay and "not sure".
   var situations = [
-    { id: "choosing", label: "I'm choosing benefits for 2027", hint: "Open enrollment is here" },
-    { id: "have", label: "We already have dental insurance", hint: "I want to understand it" },
-    { id: "returning", label: "We're thinking about coming back to Parkview", hint: "Welcome back" },
-    { id: "direct", label: "I'm curious about paying directly", hint: "With or without insurance" },
-    { id: "exploring", label: "I'm just exploring", hint: "No pressure" },
+    { id: "explore", label: "Exploring new insurance options", hint: "Open enrollment, a new job or a plan change" },
+    { id: "current", label: "Understanding the benefits I have", hint: "What does my plan actually do?" },
+    { id: "parkview", label: "Using my benefits at Parkview", hint: "New, current or returning family" },
+    { id: "direct", label: "Thinking about paying directly", hint: "With or without insurance" },
+    { id: "unsure", label: "I'm not sure yet", hint: "That's okay. We'll start with the basics." },
   ];
 
   // Neutral, alphabetical. Not an endorsement or a network list.
@@ -26,13 +27,13 @@
     { id: "ppo", label: "PPO" },
     { id: "hmo", label: "HMO / DHMO" },
     { id: "other", label: "Something else" },
-    { id: "unsure", label: "Not sure" },
+    { id: "unsure", label: "I'm not sure" },
   ];
 
   var oonOptions = [
     { id: "yes", label: "Yes" },
     { id: "no", label: "No" },
-    { id: "unsure", label: "Not sure" },
+    { id: "unsure", label: "I'm not sure" },
   ];
 
   var topics = [
@@ -43,52 +44,79 @@
     { id: "open-enrollment", label: "Choosing benefits during open enrollment" },
     { id: "direct-pay", label: "Would paying directly make sense?" },
     { id: "scheduling", label: "Scheduling an appointment" },
+    { id: "words", label: "What do all these insurance words mean?" },
+    { id: "unsure", label: "I'm not sure what to ask" },
     { id: "other", label: "Something else" },
   ];
 
   var resultTitles = {
-    choosing: { title: "Your 2027 benefits game plan", lead: "Before you pick a plan, here's what to look at, and the questions that reveal what a plan really does for your family." },
-    have: { title: "Getting the most from the plan you have", lead: "Here's what to confirm about your current plan, and how it may work with the dentist you choose." },
-    returning: { title: "Welcome back. Here's how your benefits may fit.", lead: "Many families use their private dental benefits at Parkview. Here's how to find out what your plan does." },
-    direct: { title: "Doing the math on direct pay", lead: "Paying directly can make sense for some families and not for others. Here's how to compare honestly." },
-    exploring: { title: "Your dental benefits snapshot", lead: "A clear picture of what to know about your benefits, whatever you decide." },
+    explore: { title: "Your plan-shopping game plan", lead: "Comparing options is the perfect time to ask great questions. Here's how to see what each plan really does for your family." },
+    current: { title: "Getting the most from the plan you have", lead: "Your plan has rules worth knowing. Here's how to understand them, and how to put your benefits to work." },
+    parkview: { title: "Using your benefits at Parkview", lead: "Many families use their private dental benefits with us every day. Here's how to find out what your plan does at Parkview." },
+    direct: { title: "Doing the math on paying directly", lead: "Paying directly makes sense for some families and not for others. Here's a clear way to compare." },
+    unsure: { title: "Your dental benefits, made simple", lead: "You don't need to be an insurance expert. Here are the basics, the words worth knowing and the questions that get you real answers." },
   };
 
   var oon = {
     yes: {
       tone: "good",
-      label: "Your plan may include out-of-network benefits",
-      body: "Your plan may help pay for care at an out-of-network dentist like Parkview. Confirm which services are covered, how the plan sets its allowable amounts, and your deductibles and limits.",
+      label: "Good news: your plan may include out-of-network benefits",
+      body: "That means it may help pay for care at the dentist you choose, including Parkview. Next, confirm which services are covered, the percentages it pays and how it sets its allowable amounts.",
     },
     no: {
       tone: "caution",
-      label: "Your plan may not cover out-of-network care",
-      body: "Your plan may not reimburse care at an out-of-network dentist. It's worth confirming with your insurer, since plan details change. Either way, you can still choose any dentist and pay directly. Your insurance doesn't decide where your child is seen.",
+      label: "Your plan may not pay for out-of-network care",
+      body: "Worth double-checking with your insurer, since details change from year to year. If it's confirmed, you still have options: choosing a plan that includes out-of-network benefits at your next enrollment, or paying directly for the care you choose.",
     },
     unsure: {
       tone: "neutral",
-      label: "Let's find out about out-of-network benefits",
-      body: "This is the single most useful thing to confirm. Ask your insurer or benefits administrator whether your specific plan includes out-of-network dental benefits. Many PPO plans do, but plans vary, even from the same company.",
+      label: "First step: find out about out-of-network benefits",
+      body: "This one answer tells you the most. Ask your insurer or benefits administrator whether your specific plan includes out-of-network dental benefits. Many PPO plans do, and plans vary even within the same company.",
     },
   };
 
   var situationGuidance = {
-    choosing: "Compare plans with the six questions below, not by the company name or the premium alone. Two plans from the same insurer can work very differently.",
-    have: "Your plan documents (often called a Summary of Benefits) are the source of truth. The checklist below helps you read them and ask the right follow-up questions.",
-    returning: "Being out of network means Parkview doesn't have a contract with insurance companies. It doesn't automatically mean your insurance won't help. Our team can help you understand how your benefits may apply.",
-    direct: "Compare three things: what your household pays in premiums each year, what you'd still pay out of pocket with the plan, and what the same care would cost if you paid directly. Leave room for unexpected needs, and remember any employer contribution.",
-    exploring: "Dental insurance can be a wonderful resource. It just works differently from how many people expect. The six questions below are a great place to start.",
+    explore: "Look past the company name and the monthly premium. Compare each plan's out-of-network benefits, coverage percentages, deductibles and annual maximums, then add up the yearly cost. Two plans from the same insurer can work very differently.",
+    current: "Your Summary of Benefits is the source of truth, and it's usually in your benefits portal or from HR. The words and checklist below make it much easier to read.",
+    parkview: "Out of network simply means there's no contract between Parkview and your insurance company. What your plan pays is decided by its out-of-network benefits, and our team can help you understand them before your visit.",
+    direct: "Compare three numbers: what your household pays in premiums each year, what you'd still pay out of pocket with the plan, and what the same care would cost paying directly. Leave room for unexpected needs and any employer contribution.",
+    unsure: "Dental insurance can be a wonderful resource. It just works differently from how most people expect. Start with the plain-language words below, then use the checklist to get answers about your plan.",
   };
 
   var topicAnswers = {
-    "use-at-parkview": "Yes, many families use private dental benefits at Parkview. We're out of network with private insurance companies, which means we don't have a contract with them. Whether and how much your plan pays depends on your plan's out-of-network benefits. Medicaid and CHIP work differently from private insurance; please call the office about those.",
-    "routine-cost": "Routine care costs depend on the care your child needs and on how your plan pays for out-of-network preventive visits. Ask your insurer what percentage it pays for out-of-network checkups and cleanings, and what amount that percentage is based on. Our team can talk through what a routine visit at Parkview may involve.",
-    "how-oon-works": "With out-of-network benefits, your plan usually pays a percentage of an amount the plan sets (often called the allowable or maximum plan allowance), not necessarily the dentist's fee. Deductibles, annual maximums and plan rules still apply. Depending on the office, the plan may pay you or the dentist.",
-    treatment: "Every child is different, so this tool doesn't give clinical advice. If your child may need treatment, the best next step is a conversation. Our team can talk about your benefits in general, and your child's dentist can talk about what your child needs. No coverage is guaranteed until your insurer decides.",
-    "open-enrollment": "Open enrollment is the best time to ask questions, because it's when you can change plans. Use the checklist below to compare options side by side, and look at the total yearly cost, not just the monthly premium.",
-    "direct-pay": "It depends on your numbers. Use \"Do the math\" below to compare a year of premiums plus what you'd still pay out of pocket against what the same care would cost if you paid directly. Think about unexpected needs too. This tool never recommends dropping coverage.",
-    scheduling: "We'd love to meet your family. Reach out to our office and we'll help you find a time. You don't need to have your benefits figured out first.",
-    other: "Our team is happy to help with questions this tool doesn't cover. Ask for Chloe, Paula or Alyssa.",
+    "use-at-parkview": "Very likely, if your plan includes out-of-network benefits. Many families use private dental benefits at Parkview every day. How much your plan pays depends on its out-of-network percentages, allowable amounts, deductible and annual maximum. Medicaid and CHIP work differently; please call us about those.",
+    "routine-cost": "It depends on the care your child needs and how your plan pays for out-of-network checkups. Ask your insurer what percentage it pays for out-of-network preventive visits and what amount that percentage is based on. Our team is happy to walk you through what a routine visit at Parkview includes.",
+    "how-oon-works": "Your plan pays a percentage of an amount it sets, often called the allowable amount, rather than a percentage of the dentist's fee. Your deductible and annual maximum still apply. Depending on the office, the plan pays you or the dentist. See \"Words worth knowing\" below for a worked example.",
+    treatment: "Every child is different, so this tool doesn't give clinical advice. The best next step is a conversation. Our team can talk through how your benefits may apply, and your child's dentist can talk through what your child needs. Your insurer makes the final coverage decision.",
+    "open-enrollment": "Open enrollment is your best chance to choose, so it's the perfect time to ask questions. Compare plans side by side with the checklist below, and look at the total yearly cost, not just the monthly premium.",
+    "direct-pay": "It depends on your numbers. Use \"Do the math\" below to compare a year of premiums plus out-of-pocket costs against what the same care would cost paying directly. Think about unexpected needs too. This tool never recommends dropping coverage.",
+    scheduling: "We'd love to meet your family. Call or text us and we'll find a time. You don't need to have your benefits figured out first.",
+    words: "Deductibles, annual maximums, coverage percentages and allowable amounts each have a simple meaning. See \"Words worth knowing\" below, with a quick example for each.",
+    unsure: "That's completely normal. Start with the six questions in your checklist below. They work for any plan, and your insurer or HR can answer every one.",
+    other: "Our team is happy to help with anything this tool doesn't cover. Ask for Chloe, Paula or Alyssa.",
+  };
+
+  // Plain-language terms with practical examples. Example numbers are
+  // illustrations only, never Parkview's fees or any real plan's terms.
+  var glossary = [
+    { id: "premium", term: "Premium", simple: "What you pay for the plan itself, usually taken out of each paycheck, whether or not anyone goes to the dentist.", example: "$60 a month \u00d7 12 = $720 a year before any care." },
+    { id: "deductible", term: "Deductible", simple: "The amount you pay toward covered care each year before the plan starts paying its share. Many plans skip the deductible for checkups, so ask.", example: "With a $50 deductible, you pay the first $50 of covered costs, then the plan starts sharing costs." },
+    { id: "coverage", term: "Coverage percentage (reimbursement rate)", simple: "The share of the cost the plan pays. Plans often pay more for prevention and less for bigger treatment.", example: "A plan might pay 100% for checkups, 80% for fillings and 50% for crowns. Yours sets its own numbers." },
+    { id: "allowable", term: "Allowable amount", simple: "The amount your plan decides a service is worth. The coverage percentage applies to this number, which can be lower than the dentist's fee. It's also called the maximum plan allowance or UCR.", example: "If the plan allows $120 for a visit and pays 80%, it pays $96, even if the fee is higher." },
+    { id: "oon", term: "Out-of-network benefits", simple: "What your plan pays when you see a dentist who doesn't have a contract with it. Many PPO plans include them, and some plans don't.", example: "Fee $150, plan allows $120, plan pays 80% of $120 = $96. Your share would be $54 (after any deductible)." },
+    { id: "annual-max", term: "Annual maximum", simple: "The most the plan will pay for one person in a plan year. After that, the plan stops paying until the year resets. It's a limit, not money you're owed.", example: "With a $1,500 maximum, once the plan has paid $1,500 for your child this year, the rest is out of pocket." },
+    { id: "reimbursement", term: "Reimbursement and claims", simple: "How the money moves. With out-of-network care, the plan may pay you back after you pay, or it may pay the office directly.", example: "You pay at the visit, the claim is sent, and the plan mails or deposits its share. Ask our team how it works at Parkview." },
+    { id: "limits", term: "Waiting periods and frequency limits", simple: "Plan rules about when coverage starts and how often a service is covered.", example: "Two cleanings a year, X-rays every few years, or a 6-month wait before fillings are covered." },
+  ];
+  var glossaryNote = "Example numbers are for illustration only. They are not Parkview's fees or any specific plan's terms.";
+
+  // Which terms to feature first in results, by journey.
+  var journeyTerms = {
+    explore: ["premium", "oon", "annual-max", "deductible"],
+    current: ["deductible", "coverage", "annual-max", "limits"],
+    parkview: ["oon", "allowable", "reimbursement", "annual-max"],
+    direct: ["premium", "annual-max", "allowable", "deductible"],
+    unsure: ["oon", "deductible", "annual-max", "coverage"],
   };
 
   var sixQuestions = [
@@ -120,7 +148,7 @@
   ];
 
   var faqs = [
-    { q: "Does Parkview accept dental insurance?", a: "Many families use their private dental benefits at Parkview every day. We're out of network with private dental insurance companies, which means we don't have a contract with them. It doesn't automatically mean your insurance won't help pay for your child's care." },
+    { q: "Can I use my dental insurance at Parkview?", a: "Many families use their private dental benefits at Parkview every day. We're out of network with private insurers, which means we don't have contracts with them. What your plan pays depends on its out-of-network benefits, and our team is glad to help you find out." },
     { q: "What does \"out of network\" actually mean?", a: "An in-network dentist has a contract with an insurer that sets certain fees and rules. An out-of-network dentist doesn't. Many PPO plans still pay toward out-of-network care, but how much depends on your specific plan." },
     { q: "Will my plan pay anything if we come to Parkview?", a: "It depends on your plan's out-of-network benefits, the amounts it allows, your deductible and your annual maximum. The Navigator gives you the exact questions to ask, and our team is glad to help you understand how your benefits may apply." },
     { q: "Can you help me choose a plan during open enrollment?", a: "Yes. Our team can walk through your options with you, how each plan may work at Parkview, and what to ask your employer or insurer. The choice is always yours, and your plan documents decide what's covered." },
@@ -130,7 +158,9 @@
 
   var disclaimer = "This tool provides general dental benefits education and illustrative estimates, not a guarantee of coverage or a recommendation to buy or cancel insurance. Your specific plan documents and insurer determine benefits. Contact your insurer or benefits administrator to confirm. Parkview can help you understand how benefits may apply to care at our office.";
 
-  var privacy = "Your answers stay on this device unless you choose to ask our team for help. Nothing is tracked, and everything clears when you close the page.";
+  var privacy = "Your answers stay on this device. Nothing you enter is saved or sent, and everything clears when you close the page.";
+  // Shown instead when anonymous usage counting is switched on in config.js.
+  var privacyWithAnalytics = "Your answers stay on this device. We count anonymous visits and button taps to improve this tool, never what you enter.";
 
   var followUp = {
     title: "Want a hand? Our team will reach out.",
@@ -161,6 +191,7 @@
     situations: situations, carriers: carriers, planTypes: planTypes,
     oonOptions: oonOptions, topics: topics, resultTitles: resultTitles,
     oon: oon, situationGuidance: situationGuidance, topicAnswers: topicAnswers,
-    sixQuestions: sixQuestions, myths: myths, disclaimer: disclaimer, privacy: privacy, followUp: followUp, faqs: faqs,
+    sixQuestions: sixQuestions, myths: myths, disclaimer: disclaimer, privacy: privacy, privacyWithAnalytics: privacyWithAnalytics, followUp: followUp, faqs: faqs,
+    glossary: glossary, glossaryNote: glossaryNote, journeyTerms: journeyTerms,
   };
 });

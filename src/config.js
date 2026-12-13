@@ -70,6 +70,17 @@ window.NAV_CONFIG = {
     responseTime: "within one business day",
   },
 
+  // Anonymous usage counts: starts, completions, drop-off by step, downloads
+  // and button taps. Never sends anything a parent enters (see track.js).
+  // provider: "none" (off) | "umami" | "plausible" | "vercel" | "debug" (browser console only)
+  // When switching on a provider, also allow its script/endpoint host in the
+  // Content-Security-Policy in BOTH src/index.html and vercel.json.
+  analytics: {
+    provider: "none",
+    scriptUrl: "",   // e.g. "https://cloud.umami.is/script.js"
+    siteId: "",      // Umami website ID, or the Plausible domain
+  },
+
   // The public link parents share with each other. Leave "" to use the
   // current page address automatically.
   shareUrl: "",

@@ -62,7 +62,7 @@ test("formatUSD never yields NaN text", () => {
   assert.equal(L.formatUSD(12.5), "$12.50");
 });
 
-const situations = ["choosing", "have", "returning", "direct", "exploring", null];
+const situations = ["explore", "current", "parkview", "direct", "unsure", null];
 const oons = ["yes", "no", "unsure", null];
 
 test("every situation x OON branch produces complete results with no NaN/undefined", () => {
@@ -92,7 +92,7 @@ test("zero premium is known and distinct from blank", () => {
 
 test("OON rules match the brief", () => {
   assert.match(L.buildResults({ oon: "yes" }, C).oon.body, /may help pay/);
-  assert.match(L.buildResults({ oon: "no" }, C).oon.body, /may not reimburse/);
+  assert.match(L.buildResults({ oon: "no" }, C).oon.body, /still have options/);
   assert.match(L.buildResults({ oon: "unsure" }, C).oon.body, /Ask your insurer/);
   assert.match(L.buildResults({}, C).oon.body, /Ask your insurer/);
 });
@@ -100,7 +100,7 @@ test("OON rules match the brief", () => {
 test("direct-pay situation or topic opens Do the math", () => {
   assert.equal(L.buildResults({ situation: "direct" }, C).showMath, true);
   assert.equal(L.buildResults({ topics: ["direct-pay"] }, C).showMath, true);
-  assert.equal(L.buildResults({ situation: "have" }, C).showMath, false);
+  assert.equal(L.buildResults({ situation: "current" }, C).showMath, false);
 });
 
 test("copy never promises coverage, prices or bashes networks", () => {
@@ -145,9 +145,65 @@ test("follow-up payload is minimal and answers are opt-in", () => {
 });
 
 test("answers summary is readable and omits unknowns", () => {
-  const t = L.answersSummary({ situation: "choosing", oon: "yes", monthlyPremium: 400, topics: ["schedule", "scheduling"] }, C);
-  assert.match(t, /Reason: I'm choosing benefits for 2027/);
+  const t = L.answersSummary({ situation: "explore", oon: "yes", monthlyPremium: 400, topics: ["schedule", "scheduling"] }, C);
+  assert.match(t, /Reason: Exploring new insurance options/);
   assert.match(t, /\$400\/month \(\$4,800\/year\)/);
   assert.ok(!/undefined|null|NaN/.test(t));
   assert.equal(L.answersSummary({}, C), "");
+});
+
+
+test("each journey gets its own title, steps and featured terms", () => {
+  const seen = new Set();
+  for (const j of ["explore", "current", "parkview", "direct", "unsure"]) {
+    const r = L.buildResults({ situation: j }, C);
+    assert.ok(!seen.has(r.title)); seen.add(r.title);
+    assert.ok(r.steps.length >= 3, j);
+    assert.equal(r.terms.length, 4, j);
+    assert.ok(r.terms.every((t) => t.term && t.simple && t.example), j);
+  }
+  assert.match(L.buildResults({ situation: "parkview" }, C).steps.join(" "), /claims are paid/);
+  assert.match(L.buildResults({ situation: "explore" }, C).steps.join(" "), /Summary of Benefits for each plan/);
+});
+
+test("every question step offers an 'I'm not sure' choice", () => {
+  assert.ok(C.situations.some((x) => /not sure/i.test(x.label)));
+  assert.ok(C.planTypes.some((x) => /not sure/i.test(x.label)));
+  assert.ok(C.oonOptions.some((x) => /not sure/i.test(x.label)));
+  assert.ok(C.topics.some((x) => /not sure/i.test(x.label)));
+});
+
+test("glossary examples are labelled illustrative and arithmetic is right", () => {
+  assert.match(C.glossaryNote, /illustration only/);
+  const oon = C.glossary.find((g) => g.id === "oon").example;
+  assert.match(oon, /\$150/); assert.match(oon, /\$96/); assert.match(oon, /\$54/);
+  assert.equal(150 - 0.8 * 120, 54);
+  assert.match(C.glossary.find((g) => g.id === "premium").example, /\$720/);
+});
+
+test("tone: no defensive phrasing about out of network", () => {
+  const all = JSON.stringify(C).toLowerCase();
+  for (const bad of ["doesn't decide where your child is seen", "insurance companies dictate", "we don't take insurance", "unfortunately"]) {
+    assert.ok(!all.includes(bad), bad);
+  }
+});
+
+const T = require("../src/track.js");
+test("tracking allow-list drops anything not explicitly allowed", () => {
+  assert.equal(T.sanitize("made_up_event", {}), null);
+  assert.deepEqual(T.sanitize("step_view", { step: "2", carrier: "Delta Dental" }), { step: "2" });
+  assert.deepEqual(T.sanitize("step_view", { step: "400" }), {});
+  assert.deepEqual(T.sanitize("cta_click", { cta: "call", where: "results", phone: "8065550123" }), { cta: "call", where: "results" });
+  assert.deepEqual(T.sanitize("navigator_complete", { journey: "explore", oon: "yes", premium: 400 }), { journey: "explore" });
+  // no allowed value anywhere can carry free text or numbers beyond step indexes
+  for (const [, spec] of Object.entries(T.EVENTS)) for (const [, vals] of Object.entries(spec)) for (const v of vals) assert.match(v, /^[a-z0-9-]{1,20}$/);
+});
+
+test("checklist text includes journey terms and next steps", () => {
+  const r = L.buildResults({ situation: "parkview" }, C);
+  const t = L.checklistText(r, "Parkview Pediatric Dentistry", C);
+  assert.match(t, /Words worth knowing:/);
+  assert.match(t, /Out-of-network benefits:/);
+  assert.match(t, /My next steps:/);
+  assert.match(t, /illustration only/);
 });
