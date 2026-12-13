@@ -52,6 +52,10 @@ Styled to the **Parkview Pediatric Dentistry** identity (not Parkview Therapy Se
 
 Set `video.url` in `config.js` to the YouTube or Vimeo link. The video then sits beside the headline on desktop and directly under it on phones, with a "Watch Dr. Dusty's explanation" button. It loads only when tapped (privacy-friendly youtube-nocookie / Vimeo dnt). Optional `video.poster` shows a still of Dr. Dusty before play. While in preview with no link, a labelled placeholder shows where it will go.
 
+## Contact options
+
+Parents can call, text (the text comes prefilled with the path and topics they picked, never anything they typed), or open the website's **Request an appointment** or **Contact Us** forms in a new tab. Change those links in `contact` in `src/config.js`. The billing note (claims filed for you, assignment of benefits, Cherry and CareCredit) and the team offer live in `src/content.js` (`billing`, `reviewOffer`, `nudges`, `smsJourney`).
+
 ## Follow-up form
 
 After the results, parents can optionally ask the team to follow up: first name, call/text/email, what they need help with (choosing a plan, benefits at Parkview, scheduling), best time, new/current/former family, an opt-in to include their Navigator answers, and a required consent box. It never asks for children's names, birthdates, insurance IDs or health details. Spam guards: hidden honeypot and a minimum time on page. It only says "sent" when the destination confirms receipt.
@@ -139,5 +143,5 @@ Rollback: Vercel keeps every deployment; use **Promote to Production** on the pr
 
 ## Test results (latest)
 
-- Unit tests: 23/23 pass. Covers `$400 → $4,800`, blank vs zero, invalid input, every path × out-of-network branch × premium state, "I'm not sure" options, glossary example math, tone guardrails (no defensive out-of-network wording), the tracking allow-list, and the downloadable checklist text.
-- Browser tests: 24/24 pass on the multi-file site (18/18 apply to the single-file build). Covers every path and branch, tailored questions and results per path, glossary and checklist download, tracking in debug mode (allowed events only, nothing typed ever sent), hero video click-to-load, follow-up modes, skip-everything, back/forward/restart, keyboard-only use, copy and print, 320/375/768/1280px with no horizontal overflow and 44px+ touch targets, axe WCAG 2.1 AA with zero violations, reduced motion, and privacy (no external requests, no storage, no cookies, no answers in URL or history).
+- Unit tests: 24/24 pass. Covers `$400 → $4,800`, blank vs zero, invalid input, every path × out-of-network branch × premium state, "I'm not sure" options, glossary example math, tone guardrails (no defensive out-of-network wording), the tracking allow-list, and the downloadable checklist text.
+- Browser tests: 25/25 pass on the multi-file site. Covers the contact options (appointment and reach-out links, team offer, billing note, prompts, prefilled text that never includes typed details), every path and branch, tailored questions and results per path, glossary and checklist download, tracking in debug mode (allowed events only, nothing typed ever sent), hero video click-to-load, follow-up modes, skip-everything, back/forward/restart, keyboard-only use, copy and print, 320/375/768/1280px with no horizontal overflow and 44px+ touch targets, axe WCAG 2.1 AA with zero violations, reduced motion, and privacy (no external requests, no storage, no cookies, no answers in URL or history).

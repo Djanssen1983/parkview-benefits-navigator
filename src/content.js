@@ -147,8 +147,43 @@
     },
   ];
 
+  // How Parkview handles insurance and payment (from the Patient Information page).
+  var billing = {
+    title: "How insurance works at Parkview",
+    points: [
+      { h: "We file the claim for you", p: "Our team sends the claim to your insurance company after each visit, so there's no paperwork for you to chase." },
+      { h: "Your plan can pay us directly", p: "We accept assignment of benefits, which means your plan can send its share straight to Parkview. Ask us how this works with your plan." },
+      { h: "Payment plans if you need them", p: "Cherry and CareCredit let you spread larger costs into monthly payments." },
+    ],
+    fine: "Payment for your portion is due at the visit. We're glad to help estimate it ahead of time, but your plan decides what it pays.",
+  };
+
+  // The personal offer shown with every set of contact buttons.
+  var reviewOffer = {
+    title: "Talk it through with our benefits team",
+    body: "{team} help Parkview families every day. Bring your questions or your plan details and they'll walk through how your benefits may work at Parkview, help you compare plans, or get your kids on the schedule. No obligation.",
+  };
+
+  // Short prompts placed after key results, by journey.
+  var nudges = {
+    explore: "Comparing plans? {team} can walk through how each option may work at Parkview.",
+    current: "Want a second set of eyes on your plan? {team} can help you read it.",
+    parkview: "Ready to come in, or want to know how your plan works here first? We can help with both.",
+    direct: "Want to talk through paying directly? Our team is happy to help.",
+    unsure: "Not sure where to start? That's what we're here for.",
+  };
+
+  // Prefilled text message: only the path and topic labels a parent picked, never anything they typed.
+  var smsJourney = {
+    explore: "I'm exploring new insurance options",
+    current: "I'm trying to understand the benefits I have",
+    parkview: "I'd like to use my benefits at Parkview",
+    direct: "I'm thinking about paying directly",
+    unsure: "I'm not sure where to start",
+  };
+
   var faqs = [
-    { q: "Can I use my dental insurance at Parkview?", a: "Many families use their private dental benefits at Parkview every day. We're out of network with private insurers, which means we don't have contracts with them. What your plan pays depends on its out-of-network benefits, and our team is glad to help you find out." },
+    { q: "Can I use my dental insurance at Parkview?", a: "Many families use their private dental benefits at Parkview every day. We're out of network with private insurers, which means we don't have contracts with them. We file your claim for you and accept assignment of benefits, so your plan can pay us directly. What your plan pays depends on its out-of-network benefits, and our team is glad to help you find out." },
     { q: "What does \"out of network\" actually mean?", a: "An in-network dentist has a contract with an insurer that sets certain fees and rules. An out-of-network dentist doesn't. Many PPO plans still pay toward out-of-network care, but how much depends on your specific plan." },
     { q: "Will my plan pay anything if we come to Parkview?", a: "It depends on your plan's out-of-network benefits, the amounts it allows, your deductible and your annual maximum. The Navigator gives you the exact questions to ask, and our team is glad to help you understand how your benefits may apply." },
     { q: "Can you help me choose a plan during open enrollment?", a: "Yes. Our team can walk through your options with you, how each plan may work at Parkview, and what to ask your employer or insurer. The choice is always yours, and your plan documents decide what's covered." },
@@ -193,5 +228,6 @@
     oon: oon, situationGuidance: situationGuidance, topicAnswers: topicAnswers,
     sixQuestions: sixQuestions, myths: myths, disclaimer: disclaimer, privacy: privacy, privacyWithAnalytics: privacyWithAnalytics, followUp: followUp, faqs: faqs,
     glossary: glossary, glossaryNote: glossaryNote, journeyTerms: journeyTerms,
+    billing: billing, reviewOffer: reviewOffer, nudges: nudges, smsJourney: smsJourney,
   };
 });

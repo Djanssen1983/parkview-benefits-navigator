@@ -207,3 +207,16 @@ test("checklist text includes journey terms and next steps", () => {
   assert.match(t, /My next steps:/);
   assert.match(t, /illustration only/);
 });
+
+test("call-to-action content: billing facts, team offer, nudges and text labels for every journey", () => {
+  assert.match(JSON.stringify(C.billing), /assignment of benefits/);
+  assert.match(JSON.stringify(C.billing), /Cherry and CareCredit/);
+  assert.doesNotMatch(JSON.stringify(C.billing).toLowerCase(), /guarantee|will cover|fully covered|free/);
+  assert.match(C.reviewOffer.body, /\{team\}/);
+  for (const s of C.situations) {
+    assert.ok(C.nudges[s.id], "nudge for " + s.id);
+    assert.ok(C.smsJourney[s.id], "text label for " + s.id);
+  }
+  assert.deepEqual(T.sanitize("cta_click", { cta: "appointment", where: "results" }), { cta: "appointment", where: "results" });
+  assert.deepEqual(T.sanitize("cta_click", { cta: "reach-out", where: "landing" }), { cta: "reach-out", where: "landing" });
+});
