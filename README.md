@@ -4,7 +4,7 @@ A free, education-first web app that helps parents understand their dental benef
 **Out of network does not mean out of options.**
 
 - Static site: plain HTML, CSS and JavaScript. No framework, no build step, no backend, no database.
-- Private by design: no cookies, no analytics, no storage, no form submission, no answers in the URL. A Content Security Policy (`connect-src 'none'`) makes it technically impossible for the page to send data anywhere.
+- Private by design: no cookies, no storage, no form submission, no answers in the URL. Analytics are off by default; when turned on they count only anonymous events from a fixed list (see "Usage tracking"). With analytics off, the Content Security Policy (`connect-src 'none'`) makes it technically impossible for the page to send data anywhere.
 - Works from social posts, a website link, a QR code or a text message.
 
 ## What parents get
@@ -78,6 +78,30 @@ Edit `src/config.js`:
 
 Also review: the brand application, the disclaimer and all copy in `content.js`, and a privacy/legal review as the brief recommends.
 
+## Usage tracking (privacy-safe)
+
+All tracking goes through `src/track.js`. It sends only events and values from a fixed allow-list, and drops anything else:
+
+| Event | Extra detail sent |
+|---|---|
+| `navigator_start` | where the tap came from (hero, questions, bottom, restart, edit) |
+| `step_view`, `step_complete` | step number 1 to 4, whether it was skipped |
+| `navigator_complete` | which path (explore, current, parkview, direct, unsure) |
+| `resource_download` | checklist download, print or copy |
+| `cta_click` | call, text, website, share, follow-up; and where on the page |
+| `video_play`, `math_used`, `faq_open`, `term_open` | FAQ number or glossary term |
+
+Drop-off = `step_view` for step N minus `step_complete` for step N. Never sent: answers, dollar amounts, plan names, names, phone numbers, emails, IP-based IDs or cookies. Visitors with Global Privacy Control or Do Not Track on are not counted.
+
+To turn it on, set `analytics` in `src/config.js`:
+
+- **Umami Cloud** (free tier, cookieless): `{provider:"umami", scriptUrl:"https://cloud.umami.is/script.js", siteId:"<website id>"}`, then add `https://cloud.umami.is` to `script-src` and `connect-src` in both `src/index.html` and `vercel.json`. Check the browser console once after deploying; if the CSP blocks another Umami host, add that one too.
+- **Plausible** (paid, cookieless): `{provider:"plausible", scriptUrl:"https://plausible.io/js/script.manual.js", siteId:"<domain>"}`, and add `https://plausible.io` to `script-src` and `connect-src`.
+- **Vercel Web Analytics**: `{provider:"vercel"}` after enabling Analytics on the project (same-origin, no CSP change). Custom events need a paid Vercel plan.
+- `{provider:"debug"}` logs events to the browser console for testing.
+
+When tracking is on, the privacy note on the page switches to say that anonymous visits and taps are counted.
+
 ## Run locally
 
 ```
@@ -108,11 +132,12 @@ Rollback: Vercel keeps every deployment; use **Promote to Production** on the pr
 
 - **Working now:** landing, questionnaire, all result branches, annual premium and combined-maximum illustration, copy/print checklist, Do the math comparison, share link, restart, back/forward.
 - **Follow-up form:** built and tested, switched off for launch (parents call or text via Weave). Can be turned on with a HIPAA Jotform later.
-- **Not included on purpose:** practice fees, carrier-specific claims, analytics.
+- **Usage tracking:** built and tested, switched off until a provider is chosen.
+- **Not included on purpose:** practice fees, carrier-specific claims.
 - **Unverified / pending approval:** texting enabled on the office line, contact URL, final logo file and licensed fonts, video URL, follow-up destination, final copy and disclaimer review, domain.
 - **Known limits:** English only; no side-by-side plan comparison yet (P2); "Do the math" compares only numbers the parent enters.
 
 ## Test results (latest)
 
-- Unit tests: 17/17 pass (includes follow-up validation and minimal payload) (`$400 → $4,800`, blank vs zero, invalid input, every situation × out-of-network branch × premium state, comparison sign, copy guardrails).
-- Browser tests: 21/21 pass on the multi-file site (17/17 apply to the single-file build). Adds the hero video (loads nothing until tapped), follow-up form validation, truthful success/failure, demo mode sending nothing, and the 'off' mode. Covers every branch, skip-everything, invalid input, back/forward/restart, keyboard-only use, copy to clipboard, print view, 320/375/768/1280px with no horizontal overflow and 44px+ touch targets, axe WCAG 2.1 AA with zero violations, reduced motion, and privacy (no external requests, no storage, no cookies, no answers in URL or history).
+- Unit tests: 23/23 pass. Covers `$400 → $4,800`, blank vs zero, invalid input, every path × out-of-network branch × premium state, "I'm not sure" options, glossary example math, tone guardrails (no defensive out-of-network wording), the tracking allow-list, and the downloadable checklist text.
+- Browser tests: 24/24 pass on the multi-file site (18/18 apply to the single-file build). Covers every path and branch, tailored questions and results per path, glossary and checklist download, tracking in debug mode (allowed events only, nothing typed ever sent), hero video click-to-load, follow-up modes, skip-everything, back/forward/restart, keyboard-only use, copy and print, 320/375/768/1280px with no horizontal overflow and 44px+ touch targets, axe WCAG 2.1 AA with zero violations, reduced motion, and privacy (no external requests, no storage, no cookies, no answers in URL or history).

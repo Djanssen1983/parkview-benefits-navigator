@@ -40,7 +40,7 @@
             <h1 id="hero-title">Out of network does not mean out of options.</h1>
             <p class="hero-sub">Understand your benefits. Explore your options. Make informed decisions for your family.</p>
             <div class="hero-ctas">
-              <button type="button" class="btn btn-primary btn-lg" data-action="start">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
+              <button type="button" class="btn btn-primary btn-lg" data-action="start" data-from="hero">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
               <a class="btn btn-ghost btn-lg" id="watch-cta" href="#hero-video" data-action="play" hidden>&#9654; Watch Dr. Dusty's explanation</a>
               <a class="btn btn-ghost btn-lg" id="questions-cta" href="#six-questions" data-scroll="six-questions">See the 6 questions to ask</a>
             </div>
@@ -81,13 +81,22 @@
 
 
 
+      <section class="band band-alt" id="words" aria-labelledby="words-title">
+        <div class="wrap narrow">
+          <h2 id="words-title">Insurance words, made simple</h2>
+          <p class="section-lead">Eight terms that explain most of how dental benefits work, each with a quick example.</p>
+          <div class="glossary" id="glossary-landing"></div>
+          <p class="fine" data-bind="glossaryNote"></p>
+        </div>
+      </section>
+
       <section class="band" id="six-questions" aria-labelledby="six-title">
         <div class="wrap narrow">
           <h2 id="six-title">Six questions every parent should be able to answer</h2>
           <p class="section-lead">Ask your insurer or benefits administrator. These reveal how a plan really works, far more than the company name or the premium.</p>
           <ol class="six-list" id="six-list"></ol>
           <div class="center">
-            <button type="button" class="btn btn-primary btn-lg" data-action="start">Get my personalized checklist <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="btn btn-primary btn-lg" data-action="start" data-from="questions">Get my personalized checklist <span aria-hidden="true">&rarr;</span></button>
           </div>
         </div>
       </section>
@@ -112,7 +121,7 @@
           <h2 id="cta-title">Get clear on your benefits in about two minutes</h2>
           <p class="section-lead">Then call or message our team. We'd love to help you choose a plan, understand your benefits or get your kids scheduled.</p>
           <div class="btn-row center-row" id="landing-contact">
-            <button type="button" class="btn btn-primary btn-lg" data-action="start">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="btn btn-primary btn-lg" data-action="start" data-from="bottom">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
           </div>
         </div>
       </section>
@@ -156,6 +165,7 @@
   <script src="config.js"></script>
   <script src="content.js"></script>
   <script src="logic.js"></script>
+  <script src="track.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
