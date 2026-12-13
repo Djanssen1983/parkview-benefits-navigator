@@ -454,7 +454,7 @@ async function fullFlow(page) {
     // Landing
     assert(await page.isVisible('#landing-contact a[data-cta="appointment"][href="https://parkviewkidsdentistry.com/schedule-appointment"]'), "landing appointment");
     assert(await page.isVisible('#landing-contact a[data-cta="reach-out"][href="https://parkviewkidsdentistry.com/contact-us"]'), "landing reach-out");
-    for (const n of ["Chloe", "Paula", "Alyssa"]) assert((await page.textContent("#landing-team")).includes(n), "team " + n);
+    assert((await page.textContent("#landing-team")).includes("Our team helps"), "team offer");
     assert((await page.textContent("#billing-landing")).includes("assignment of benefits"), "billing landing");
     assert((await page.textContent("#billing-landing")).includes("Cherry and CareCredit"), "financing");
     const landSms = await page.getAttribute('#landing-contact a[data-cta="text"]', "href");

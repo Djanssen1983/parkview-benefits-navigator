@@ -12,7 +12,8 @@ window.NAV_CONFIG = {
   city: "Lubbock, Texas",
 
   // Who parents can ask for by name (from the campaign script).
-  benefitsTeam: ["Chloe", "Paula", "Alyssa"],
+  // Optional: first names to show on the site, e.g. ["Name", "Name"]. Leave empty to say "our benefits team".
+  benefitsTeam: [],
 
   contact: {
     // Office line, confirmed by Dr. Dusty 12/13/2026. Leave both "" to hide the call button.

@@ -23,7 +23,8 @@
   function scrollTop() { window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); }
   function teamNames() {
     var t = CFG.benefitsTeam || [];
-    if (t.length <= 1) return t.join("");
+    if (!t.length) return "our benefits team";
+    if (t.length === 1) return t[0];
     return t.slice(0, -1).join(", ") + " or " + t[t.length - 1];
   }
 
@@ -112,7 +113,7 @@
       d.addEventListener("toggle", function () { if (d.open) T.trackOnce("faq" + i, "faq_open", { item: String(i + 1) }); });
     });
     $("#landing-contact").insertAdjacentHTML("beforeend", contactButtons().replace(/btn-primary/g, "btn-ghost"));
-    $("#landing-team").innerHTML = teamBadges() + "<p>" + esc(C.reviewOffer.body.replace("{team}", teamNames())) + "</p>";
+    $("#landing-team").innerHTML = teamBadges() + "<p>" + esc(C.reviewOffer.body) + "</p>";
     $("#billing-landing").innerHTML = billingHTML("div");
     buildActionBar();
 
@@ -503,6 +504,7 @@
   }
 
   function teamBadges() {
+    if (!(CFG.benefitsTeam || []).length) return "";
     return '<ul class="team-badges" aria-label="Our benefits team">' + (CFG.benefitsTeam || []).map(function (n) {
       return '<li><span class="avatar" aria-hidden="true">' + esc(n.charAt(0)) + "</span>" + esc(n) + "</li>";
     }).join("") + "</ul>";
@@ -517,7 +519,7 @@
 
   function nudgeHTML() {
     var c = CFG.contact || {};
-    var text = (C.nudges[S.situation] || C.nudges.unsure).replace("{team}", teamNames());
+    var text = (C.nudges[S.situation] || C.nudges.unsure);
     var links = [];
     if (c.smsHref) links.push('<a data-cta="text" href="' + esc(smsLink()) + '">Text us</a>');
     if (c.phoneHref) links.push('<a data-cta="call" href="tel:' + esc(c.phoneHref) + '">Call ' + esc(c.phoneDisplay || "") + "</a>");
@@ -706,7 +708,7 @@
     var head = '<section class="contact-card no-print" id="follow-up" aria-labelledby="r-contact" tabindex="-1">';
     if (!fuEnabled()) {
       return head + '<h2 id="r-contact">' + esc(C.reviewOffer.title) + "</h2>" + teamBadges() +
-        "<p>" + esc(C.reviewOffer.body.replace("{team}", teamNames())) + "</p>" +
+        "<p>" + esc(C.reviewOffer.body) + "</p>" +
         '<div class="btn-row contact-btns">' + contactButtons() + "</div>" +
         '<p class="fine">The appointment and reach-out forms open on our secure website. Please don\'t include insurance ID numbers.</p></section>';
     }

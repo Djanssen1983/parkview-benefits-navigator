@@ -212,7 +212,7 @@ test("call-to-action content: billing facts, team offer, nudges and text labels 
   assert.match(JSON.stringify(C.billing), /assignment of benefits/);
   assert.match(JSON.stringify(C.billing), /Cherry and CareCredit/);
   assert.doesNotMatch(JSON.stringify(C.billing).toLowerCase(), /guarantee|will cover|fully covered|free/);
-  assert.match(C.reviewOffer.body, /\{team\}/);
+  assert.doesNotMatch(JSON.stringify(C), /Chloe|Paula|Alyssa|\{team\}/);
   for (const s of C.situations) {
     assert.ok(C.nudges[s.id], "nudge for " + s.id);
     assert.ok(C.smsJourney[s.id], "text label for " + s.id);

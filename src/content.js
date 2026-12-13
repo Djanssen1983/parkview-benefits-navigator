@@ -93,7 +93,7 @@
     scheduling: "We'd love to meet your family. Call or text us and we'll find a time. You don't need to have your benefits figured out first.",
     words: "Deductibles, annual maximums, coverage percentages and allowable amounts each have a simple meaning. See \"Words worth knowing\" below, with a quick example for each.",
     unsure: "That's completely normal. Start with the six questions in your checklist below. They work for any plan, and your insurer or HR can answer every one.",
-    other: "Our team is happy to help with anything this tool doesn't cover. Ask for Chloe, Paula or Alyssa.",
+    other: "Our team is happy to help with anything this tool doesn't cover. Just ask for our benefits team.",
   };
 
   // Plain-language terms with practical examples. Example numbers are
@@ -161,13 +161,13 @@
   // The personal offer shown with every set of contact buttons.
   var reviewOffer = {
     title: "Talk it through with our benefits team",
-    body: "{team} help Parkview families every day. Bring your questions or your plan details and they'll walk through how your benefits may work at Parkview, help you compare plans, or get your kids on the schedule. No obligation.",
+    body: "Our team helps Parkview families with insurance questions every day. Bring your questions or your plan details and we'll walk through how your benefits may work at Parkview, help you compare plans, or get your kids on the schedule. No obligation.",
   };
 
   // Short prompts placed after key results, by journey.
   var nudges = {
-    explore: "Comparing plans? {team} can walk through how each option may work at Parkview.",
-    current: "Want a second set of eyes on your plan? {team} can help you read it.",
+    explore: "Comparing plans? Our team can walk through how each option may work at Parkview.",
+    current: "Want a second set of eyes on your plan? Our team can help you read it.",
     parkview: "Ready to come in, or want to know how your plan works here first? We can help with both.",
     direct: "Want to talk through paying directly? Our team is happy to help.",
     unsure: "Not sure where to start? That's what we're here for.",
