@@ -31,7 +31,7 @@ src/
   content.js    all questionnaire and results wording (staff-editable)
   logic.js      calculations and results rules (pure functions, unit tested)
   app.js        user interface and navigation
-  styles.css    design (provisional palette tokens at the top)
+  styles.css    design (PPD brand tokens at the top)
 tests/
   logic.test.js unit tests (node --test)
   e2e.js        browser tests: every branch, 4 screen sizes, keyboard, accessibility, privacy
