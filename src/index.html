@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Dental Benefits Navigator | Parkview Pediatric Dentistry</title>
+  <meta name="description" content="A free, two-minute guide for parents choosing or using dental benefits. Understand your plan, do the math, and know what to ask. Out of network does not mean out of options.">
+  <meta property="og:title" content="Dental Benefits Navigator for parents">
+  <meta property="og:description" content="Free and private, about two minutes. Understand your dental benefits, do the math, and know what to ask. Out of network does not mean out of options.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#406D73">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="preview-ribbon" id="preview-ribbon" hidden>Preview: pending Parkview approval</div>
+    <div class="wrap header-inner">
+      <a class="brand" href="./" id="brand-home" aria-label="Dental Benefits Navigator home">
+        <img class="brand-logo" src="assets/ppd-logo.png" alt="Parkview Pediatric Dentistry" width="71" height="58">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-practice">Dental Benefits</span>
+          <span class="brand-product">Navigator</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- LANDING -->
+    <section id="view-landing" class="view" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow"><span>Free</span><span>About 2 minutes</span><span>No sign-up</span></p>
+            <h1 id="hero-title">Out of network does not mean out of options.</h1>
+            <p class="hero-sub">Understand your benefits. Explore your options. Make informed decisions for your family.</p>
+            <div class="hero-ctas">
+              <button type="button" class="btn btn-primary btn-lg" data-action="start">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
+              <a class="btn btn-ghost btn-lg" id="watch-cta" href="#hero-video" data-action="play" hidden>&#9654; Watch Dr. Dusty's explanation</a>
+              <a class="btn btn-ghost btn-lg" id="questions-cta" href="#six-questions" data-scroll="six-questions">See the 6 questions to ask</a>
+            </div>
+            <p class="privacy-line"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="currentColor"/></svg><span data-bind="privacy"></span></p>
+          </div>
+          <figure class="hero-video" id="hero-video" hidden>
+            <div class="video-frame" id="video-frame">
+              <button type="button" class="video-poster" id="video-load">
+                <img class="poster-img" id="poster-img" alt="" hidden>
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+                <span class="sr-only">Play video: </span><span class="video-poster-text"></span>
+              </button>
+            </div>
+            <figcaption><strong>Dr. Dusty Janssen</strong>, founder of Parkview Pediatric Dentistry<span class="video-len" id="video-len"></span></figcaption>
+          </figure>
+          <aside class="hero-card" aria-label="Three questions to ask before you choose">
+            <p class="hero-card-kicker">Before you choose 2027 benefits, ask yourself:</p>
+            <ol class="three-qs">
+              <li><span class="num" aria-hidden="true">1</span><span>Is my dental insurance actually saving my family money?</span></li>
+              <li><span class="num" aria-hidden="true">2</span><span>Can I choose the dentist I want my child to see?</span></li>
+              <li><span class="num" aria-hidden="true">3</span><span>Am I deciding based on what I <em>know</em> about my plan, or what I <em>assume</em>?</span></li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+
+      <section class="band band-dark" id="three-band" hidden>
+        <div class="wrap narrow" id="three-host"></div>
+      </section>
+
+      <section class="band" aria-labelledby="myths-title">
+        <div class="wrap">
+          <h2 id="myths-title">Common assumptions, and what to check instead</h2>
+          <p class="section-lead">Tap a card to see what's really worth knowing.</p>
+          <ul class="myth-grid" id="myth-grid"></ul>
+        </div>
+      </section>
+
+
+
+      <section class="band" id="six-questions" aria-labelledby="six-title">
+        <div class="wrap narrow">
+          <h2 id="six-title">Six questions every parent should be able to answer</h2>
+          <p class="section-lead">Ask your insurer or benefits administrator. These reveal how a plan really works, far more than the company name or the premium.</p>
+          <ol class="six-list" id="six-list"></ol>
+          <div class="center">
+            <button type="button" class="btn btn-primary btn-lg" data-action="start">Get my personalized checklist <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-mint" id="faq" aria-labelledby="faq-title">
+        <div class="wrap narrow">
+          <h2 id="faq-title">Questions parents ask us</h2>
+          <div class="accordion faq-list" id="faq-list"></div>
+        </div>
+      </section>
+
+      <section class="band band-teal" aria-labelledby="philosophy-title">
+        <div class="wrap narrow philosophy">
+          <h2 id="philosophy-title">Why we built this</h2>
+          <p>Every child deserves exceptional care, and exceptional care begins with connection: with you and your child. Parkview is out of network with private dental insurance companies, and many families use their benefits with us every day. We'd rather you decide with real information than with assumptions. This tool is free and useful whether or not you ever become a patient.</p>
+          <p class="sig">Dr. Dusty Janssen, founder</p>
+        </div>
+      </section>
+
+      <section class="band cta-band" aria-labelledby="cta-title">
+        <div class="wrap narrow center-text">
+          <h2 id="cta-title">Get clear on your benefits in about two minutes</h2>
+          <p class="section-lead">Then call or message our team. We'd love to help you choose a plan, understand your benefits or get your kids scheduled.</p>
+          <div class="btn-row center-row" id="landing-contact">
+            <button type="button" class="btn btn-primary btn-lg" data-action="start">Explore my benefits <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- QUESTIONNAIRE -->
+    <section id="view-quiz" class="view" hidden aria-labelledby="quiz-heading">
+      <div class="wrap quiz-wrap">
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+        <p class="step-count" id="step-count"></p>
+        <form id="quiz-form" novalidate autocomplete="off">
+          <div id="step-host"></div>
+          <div class="quiz-nav">
+            <button type="button" class="btn btn-ghost" id="btn-back">&larr; Back</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-next">Next</button>
+          </div>
+        </form>
+        <p class="quiz-foot" data-bind="privacy"></p>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-results" class="view" hidden aria-labelledby="results-title">
+      <div id="results-host"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer" data-bind="disclaimer"></p>
+      <p class="foot-meta"><span data-bind="practiceName"></span> &middot; <span data-bind="city"></span> &middot; <span data-bind="privacy"></span></p>
+    </div>
+  </footer>
+
+  <nav class="action-bar" id="action-bar" aria-label="Contact Parkview" hidden></nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><div class="noscript">This tool needs JavaScript turned on. The six questions to ask your insurer: Does my plan include out-of-network dental benefits? What percentage does it pay? What amount is that percentage based on? What are the deductibles and annual maximums? What plan rules apply? What does the plan cost my family each year?</div></noscript>
+
+  <script src="config.js"></script>
+  <script src="content.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

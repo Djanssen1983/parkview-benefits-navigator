@@ -1,0 +1,24 @@
+PASS  Landing renders with slogan, CTA, privacy line, no console errors
+PASS  Full flow: $400/month shows $4,800/year live and in results
+PASS  Invalid input shows an error, blocks Next, never shows NaN
+PASS  Skipping everything still gives useful results (no $0, OON unsure guidance)
+PASS  OON 'no' branch and HMO contextual question
+PASS  Back preserves answers; browser back works; restart clears
+PASS  Privacy: no external requests, no storage, no cookies, answers never in URL
+PASS  Copy checklist puts the six questions on the clipboard
+PASS  Print view shows the checklist and hides navigation
+PASS  Keyboard-only: start, choose, advance, reach results
+PASS  Responsive 320px: no horizontal overflow on any screen + screenshots
+PASS  Responsive 375px: no horizontal overflow on any screen + screenshots
+PASS  Responsive 768px: no horizontal overflow on any screen + screenshots
+PASS  Responsive 1280px: no horizontal overflow on any screen + screenshots
+PASS  Accessibility (axe WCAG 2.1 AA): landing, every step, results
+PASS  Hero video: shown at top when a link is set, loads only on tap, three questions move below
+PASS  Follow-up form (json mode): validates, sends minimal payload, confirms truthfully
+PASS  Approved live site with no video link: no video, no placeholder, no watch button
+PASS  Follow-up 'off' mode shows call/website only, no form
+PASS  Follow-up demo mode: clearly labelled, sends nothing
+PASS  Launch default: no form, Call and Text buttons on results and phone bar
+PASS  Reduced motion respected
+
+22 passed, 0 failed
